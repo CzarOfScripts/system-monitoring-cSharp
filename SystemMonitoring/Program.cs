@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 
@@ -13,6 +14,8 @@ namespace App
 
 		public static void Main()
 		{
+			Directory.SetCurrentDirectory(AppDomain.CurrentDomain.BaseDirectory);
+
 			try
 			{
 				LogManager.Configuration = new XmlLoggingConfiguration("NLog.config");
@@ -63,7 +66,7 @@ namespace App
 					"System Monitoring - Critical Error", MessageBoxButtons.OK, MessageBoxIcon.Error
 				);
 			}
-			catch {}
+			catch { }
 		}
 
 		private static void FirstChanceExceptionHandler(object sender, System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs e)
