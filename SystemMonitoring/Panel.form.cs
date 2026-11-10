@@ -19,8 +19,12 @@ namespace App
 		private ToolStripMenuItem isHideFromAltTabItem;
 		private NotifyIcon trayIcon;
 
+		private enum RamMemoryCycleMode { Free, Used };
+		private RamMemoryCycleMode ramMemoryCycleMode = RamMemoryCycleMode.Free;
+
 		private System.Threading.Timer updateKeyboardLayoutTimer;
 		private System.Threading.Timer updateSystemInformation;
+		private System.Threading.Timer cycleTimer;
 
 		public PanelForm()
 		{
@@ -30,32 +34,32 @@ namespace App
 
 				try
 				{
-									SystemInformation.SetProvider(config.data.UseLibrary);
+					SystemInformation.SetProvider(config.data.UseLibrary);
+				}
+				catch (Exception ex)
+				{
+					logger.Warn(ex, "Error setting provider {Provider}: {Message}", config.data.UseLibrary, ex.Message);
+					config.data.UseLibrary = SystemInformationProviderType.LibreHardwareMonitor;
+					config.Save();
+
+					try
+					{
+						SystemInformation.SetProvider(config.data.UseLibrary);
+					}
+					catch (Exception ex2)
+					{
+						logger.Error(ex2, "Critical error setting fallback provider: {Message}", ex2.Message);
+						MessageBox.Show("Failed to initialize system monitoring. Application will be closed.",
+							"Initialization Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+						throw;
+					}
+				}
 			}
 			catch (Exception ex)
 			{
-				logger.Warn(ex, "Error setting provider {Provider}: {Message}", config.data.UseLibrary, ex.Message);
-				config.data.UseLibrary = SystemInformationProviderType.LibreHardwareMonitor;
-				config.Save();
-
-				try
-				{
-					SystemInformation.SetProvider(config.data.UseLibrary);
-				}
-				catch (Exception ex2)
-				{
-					logger.Error(ex2, "Critical error setting fallback provider: {Message}", ex2.Message);
-					MessageBox.Show("Failed to initialize system monitoring. Application will be closed.",
-						"Initialization Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
-					throw;
-				}
+				logger.Fatal(ex, "Critical error in PanelForm constructor: {Message}", ex.Message);
+				throw;
 			}
-		}
-		catch (Exception ex)
-		{
-			logger.Fatal(ex, "Critical error in PanelForm constructor: {Message}", ex.Message);
-			throw;
-		}
 
 			analyzer.ShutdownMethod = config.data.ShutdownMethod;
 			analyzer.IsForceShutdown = config.data.IsForceShutdown;
@@ -97,6 +101,7 @@ namespace App
 		{
 			try
 			{
+				cycleTimer = new System.Threading.Timer(UpdateCycle, null, 5000, 5000);
 				updateKeyboardLayoutTimer = new System.Threading.Timer(new TimerCallback(UpdateKeyboardLayout), null, 0, 50);
 				updateSystemInformation = new System.Threading.Timer(new TimerCallback(UpdateSystemInformation), null, 0, config.data.Interval);
 				UpdateSystemInformation(null);
@@ -106,7 +111,7 @@ namespace App
 					Utilities.SetAltTabVisibility(Handle, true);
 				}
 			}
-						catch (Exception ex)
+			catch (Exception ex)
 			{
 				logger.Error(ex, "Error in PanelForm_Load: {Message}", ex.Message);
 				MessageBox.Show($"Error loading form: {ex.Message}",
@@ -144,6 +149,11 @@ namespace App
 			}
 		}
 
+		private void UpdateCycle(object obj)
+		{
+			ramMemoryCycleMode = ramMemoryCycleMode == RamMemoryCycleMode.Free ? RamMemoryCycleMode.Used : RamMemoryCycleMode.Free;
+		}
+
 		private void UpdateKeyboardLayout(object obj)
 		{
 			try
@@ -168,27 +178,31 @@ namespace App
 			{
 				SystemDataInformation data = SystemInformation.GetSystemInformation();
 
-				//GPU
+				// GPU
 				ThreadHelper.SetLabelText(this, GpuLoad, Convert.ToString(data.gpuLoad) + (data.gpuLoad < 100 ? " " : "") + "%");
 				ThreadHelper.SetControlForeColor(this, GpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.GPU, data.gpuLoad)));
 
 				ThreadHelper.SetLabelText(this, GpuTemp, Convert.ToString(data.gpuTemperature) + "°C");
 				ThreadHelper.SetControlForeColor(this, GpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.GPU, data.gpuTemperature)));
 
-				//CPU
-				ThreadHelper.SetLabelText(this, CpuLoad, Convert.ToString((int) data.cpuLoad) + (data.cpuLoad < 100 ? " " : "") + "%");
-				ThreadHelper.SetControlForeColor(this, CpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.CPU, (int) data.cpuLoad)));
+				// CPU
+				ThreadHelper.SetLabelText(this, CpuLoad, Convert.ToString((int)data.cpuLoad) + (data.cpuLoad < 100 ? " " : "") + "%");
+				ThreadHelper.SetControlForeColor(this, CpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.CPU, (int)data.cpuLoad)));
 
-				ThreadHelper.SetLabelText(this, CpuTemp, Convert.ToString((int) data.cpuTemperature) + "°C");
-				ThreadHelper.SetControlForeColor(this, CpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.CPU, (int) data.cpuTemperature)));
+				ThreadHelper.SetLabelText(this, CpuTemp, Convert.ToString((int)data.cpuTemperature) + "°C");
+				ThreadHelper.SetControlForeColor(this, CpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.CPU, (int)data.cpuTemperature)));
 
-				//RAM
+				// RAM
 				ThreadHelper.SetLabelText(this, RamLoad, string.Format("{0:0.00}", data.ramLoad) + " % ");
-				ThreadHelper.SetControlForeColor(this, RamLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.RAM, (int) data.ramLoad)));
+				ThreadHelper.SetControlForeColor(this, RamLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.RAM, (int)data.ramLoad)));
 
-				ThreadHelper.SetLabelText(this, RamFree, string.Format("{0:0.00}", data.ramAvailable) + " GB");
+				string ramMemoryLabel = ramMemoryCycleMode == RamMemoryCycleMode.Free ? "Free:" : "Used:";
+				string ramMemoryText = ramMemoryCycleMode == RamMemoryCycleMode.Free ? $"{data.ramAvailable:0.00} GB" : $"{data.ramUsed:0.00} GB";
 
-				//Uptime
+				ThreadHelper.SetLabelText(this, RamMemoryLabel, ramMemoryLabel);
+				ThreadHelper.SetLabelText(this, RamMemory, ramMemoryText);
+
+				// Uptime
 				TimeSpan uptimeTime = TimeSpan.FromMilliseconds(Utilities.GetTickCount64());
 
 				if (uptimeTime.Days > 0)
@@ -473,7 +487,7 @@ namespace App
 					idleMinutesItems.DropDownItems.Add(new ToolStripSeparator());
 				}
 
-				i += (byte) (i < 60 ? 5 : 10);
+				i += (byte)(i < 60 ? 5 : 10);
 			}
 
 			return idleMinutesItems;
@@ -495,16 +509,16 @@ namespace App
 
 		private void OnShowAddToStartUpClick(object sender, EventArgs e)
 		{
-			StartUp.SetIsStartUp(((ToolStripMenuItem) sender).Checked);
+			StartUp.SetIsStartUp(((ToolStripMenuItem)sender).Checked);
 		}
 
 		private void OnShutdownMethodItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedItem = (ToolStripMenuItem) sender;
+			ToolStripMenuItem selectedItem = (ToolStripMenuItem)sender;
 
 			try
 			{
-				ShutdownMethod method = (ShutdownMethod) Enum.Parse(typeof(ShutdownMethod), selectedItem.Text);
+				ShutdownMethod method = (ShutdownMethod)Enum.Parse(typeof(ShutdownMethod), selectedItem.Text);
 
 				foreach (var item in selectedItem.GetCurrentParent().Items)
 				{
@@ -531,7 +545,7 @@ namespace App
 		private void OnForceShutdownItemClick(object sender, EventArgs e)
 		{
 			// Why do we have to do this here?
-			ToolStripMenuItem item = ((ToolStripMenuItem) sender);
+			ToolStripMenuItem item = ((ToolStripMenuItem)sender);
 			item.Checked = !item.Checked;
 
 			config.data.IsForceShutdown = item.Checked;
@@ -542,7 +556,7 @@ namespace App
 
 		private void OnShowInTaskbarClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem) sender).Checked;
+			bool isChecked = ((ToolStripMenuItem)sender).Checked;
 			config.data.IsShowInTaskbar = isChecked;
 			config.Save();
 			ShowInTaskbar = isChecked;
@@ -557,7 +571,7 @@ namespace App
 
 		private void OnIsHideAltTabClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem) sender).Checked;
+			bool isChecked = ((ToolStripMenuItem)sender).Checked;
 			config.data.IsHideAltTab = isChecked;
 			config.Save();
 			Utilities.SetAltTabVisibility(Handle, isChecked);
@@ -565,14 +579,14 @@ namespace App
 
 		private void OnAllowMoveClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem) sender).Checked;
+			bool isChecked = ((ToolStripMenuItem)sender).Checked;
 			config.data.AllowMove = isChecked;
 			config.Save();
 		}
 
 		private void OnAlwaysOnTopClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem) sender).Checked;
+			bool isChecked = ((ToolStripMenuItem)sender).Checked;
 			config.data.AlwaysOnTop = isChecked;
 			config.Save();
 			TopMost = isChecked;
@@ -580,7 +594,7 @@ namespace App
 
 		private void OnIntervalItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedIntervalItem = (ToolStripMenuItem) sender;
+			ToolStripMenuItem selectedIntervalItem = (ToolStripMenuItem)sender;
 			int selectedInterval = int.Parse(selectedIntervalItem.Text.Replace("ms", ""));
 
 			foreach (ToolStripMenuItem intervalItem in selectedIntervalItem.GetCurrentParent().Items)
@@ -595,7 +609,7 @@ namespace App
 
 		private void OnOpacityItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedOpacityItem = (ToolStripMenuItem) sender;
+			ToolStripMenuItem selectedOpacityItem = (ToolStripMenuItem)sender;
 			byte selectedOpacity = byte.Parse(selectedOpacityItem.Text.Replace("%", ""));
 
 			foreach (ToolStripMenuItem intervalItem in selectedOpacityItem.GetCurrentParent().Items)
@@ -615,7 +629,7 @@ namespace App
 
 		private void OnIdleMinutesItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedItem = (ToolStripMenuItem) sender;
+			ToolStripMenuItem selectedItem = (ToolStripMenuItem)sender;
 
 			foreach (var idleMinutesItem in selectedItem.GetCurrentParent().Items)
 			{
@@ -625,7 +639,7 @@ namespace App
 				}
 			}
 
-			config.data.IdleMinutes = (byte) selectedItem.Tag;
+			config.data.IdleMinutes = (byte)selectedItem.Tag;
 			config.Save();
 
 			analyzer.IdleMinutes = config.data.IdleMinutes;
@@ -633,7 +647,7 @@ namespace App
 
 		private void OnUseLibraryItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedItem = (ToolStripMenuItem) sender;
+			ToolStripMenuItem selectedItem = (ToolStripMenuItem)sender;
 
 			foreach (ToolStripMenuItem item in selectedItem.GetCurrentParent().Items)
 			{
@@ -642,7 +656,7 @@ namespace App
 
 			try
 			{
-				config.data.UseLibrary = (SystemInformationProviderType) Enum.Parse(typeof(SystemInformationProviderType), selectedItem.Text);
+				config.data.UseLibrary = (SystemInformationProviderType)Enum.Parse(typeof(SystemInformationProviderType), selectedItem.Text);
 			}
 			catch
 			{
