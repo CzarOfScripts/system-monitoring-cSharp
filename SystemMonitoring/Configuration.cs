@@ -23,6 +23,9 @@ namespace App
 
 	public class Config
 	{
+		private const string _filePath = "settings.json";
+		private const string _tempFilePath = _filePath + ".tmp";
+
 		private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
 		public ConfigData data = new ConfigData();
@@ -37,12 +40,31 @@ namespace App
 		{
 			try
 			{
-				File.WriteAllText("settings.json", JsonConvert.SerializeObject(data, Formatting.Indented));
+				File.WriteAllText(_tempFilePath, JsonConvert.SerializeObject(data, Formatting.Indented));
+
+				if (File.Exists(_filePath))
+				{
+					File.Replace(_tempFilePath, _filePath, null);
+				}
+				else
+				{
+					File.Move(_tempFilePath, _filePath);
+				}
+
 				OnDataChanged?.Invoke();
 			}
 			catch (Exception ex)
 			{
 				logger.Error(ex, "Error saving configuration: {Message}", ex.Message);
+
+				if (File.Exists(_tempFilePath))
+				{
+					try
+					{
+						File.Delete(_tempFilePath);
+					}
+					catch { }
+				}
 			}
 		}
 
@@ -99,7 +121,7 @@ namespace App
 		{
 			try
 			{
-				if (File.Exists("settings.json") == false)
+				if (File.Exists(_filePath) == false)
 				{
 					Save();
 					return;
@@ -107,7 +129,7 @@ namespace App
 
 				try
 				{
-					JsonConvert.PopulateObject(File.ReadAllText("settings.json"), data);
+					JsonConvert.PopulateObject(File.ReadAllText(_filePath), data);
 					Save();
 				}
 				catch (JsonSerializationException)
