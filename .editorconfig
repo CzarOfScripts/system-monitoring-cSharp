@@ -1,4 +1,3 @@
-```ini
 # Remove the line below if you want to inherit .editorconfig settings from parent directories
 root = true
 
@@ -229,4 +228,3 @@ dotnet_naming_style.starts_with_i.required_prefix = I
 dotnet_naming_style.starts_with_i.required_suffix =
 dotnet_naming_style.starts_with_i.word_separator =
 dotnet_naming_style.starts_with_i.capitalization = pascal_case
-```
