@@ -29,7 +29,7 @@ namespace App
 
 		private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 
-		public ConfigData data = new ConfigData();
+		public ConfigData Data = new ConfigData();
 		public Action OnDataChanged;
 
 		public Config()
@@ -41,7 +41,7 @@ namespace App
 		{
 			try
 			{
-				File.WriteAllText(_tempFilePath, JsonConvert.SerializeObject(data, Formatting.Indented));
+				File.WriteAllText(_tempFilePath, JsonConvert.SerializeObject(Data, Formatting.Indented));
 
 				if (File.Exists(_filePath))
 				{
@@ -71,9 +71,9 @@ namespace App
 
 		public string GetColor(GetColorType type, GetColorDevice device, int value)
 		{
-			string color = data.DefaultColor;
+			string color = Data.DefaultColor;
 
-			Dictionary<GetColorDevice, SortedDictionary<int, string>> colors = type == GetColorType.LOAD ? data.LoadColor : data.TempColor;
+			Dictionary<GetColorDevice, SortedDictionary<int, string>> colors = type == GetColorType.LOAD ? Data.LoadColor : Data.TempColor;
 
 			if (colors.TryGetValue(device, out var deviceColors))
 			{
@@ -104,7 +104,7 @@ namespace App
 
 				if (result == DialogResult.Yes)
 				{
-					data = new ConfigData();
+					Data = new ConfigData();
 					Save();
 				}
 				else
@@ -115,7 +115,7 @@ namespace App
 			catch (Exception ex)
 			{
 				logger.Error(ex, "Error in AskRestoreIncorrectConfig: {Message}", ex.Message);
-				data = new ConfigData();
+				Data = new ConfigData();
 				Save();
 			}
 		}
@@ -132,7 +132,7 @@ namespace App
 
 				try
 				{
-					JsonConvert.PopulateObject(File.ReadAllText(_filePath), data);
+					JsonConvert.PopulateObject(File.ReadAllText(_filePath), Data);
 					Save();
 				}
 				catch (JsonSerializationException)
@@ -148,7 +148,7 @@ namespace App
 			catch (Exception ex)
 			{
 				logger.Error(ex, "Critical error loading configuration: {Message}", ex.Message);
-				data = new ConfigData();
+				Data = new ConfigData();
 			}
 		}
 	}

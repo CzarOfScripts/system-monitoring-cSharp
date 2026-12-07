@@ -35,17 +35,17 @@ namespace App
 
 				try
 				{
-					SystemInformation.SetProvider(config.data.UseLibrary);
+					SystemInformation.SetProvider(config.Data.UseLibrary);
 				}
 				catch (Exception ex)
 				{
-					logger.Warn(ex, "Error setting provider {Provider}: {Message}", config.data.UseLibrary, ex.Message);
-					config.data.UseLibrary = SystemInformationProviderType.LibreHardwareMonitor;
+					logger.Warn(ex, "Error setting provider {Provider}: {Message}", config.Data.UseLibrary, ex.Message);
+					config.Data.UseLibrary = SystemInformationProviderType.LibreHardwareMonitor;
 					config.Save();
 
 					try
 					{
-						SystemInformation.SetProvider(config.data.UseLibrary);
+						SystemInformation.SetProvider(config.Data.UseLibrary);
 					}
 					catch (Exception ex2)
 					{
@@ -62,9 +62,9 @@ namespace App
 				throw;
 			}
 
-			analyzer.ShutdownMethod = config.data.ShutdownMethod;
-			analyzer.IsForceShutdown = config.data.IsForceShutdown;
-			analyzer.IdleMinutes = config.data.IdleMinutes;
+			analyzer.ShutdownMethod = config.Data.ShutdownMethod;
+			analyzer.IsForceShutdown = config.Data.IsForceShutdown;
+			analyzer.IdleMinutes = config.Data.IdleMinutes;
 			analyzer.InactiveDetected += () =>
 			{
 				trayIcon.ShowBalloonTip(
@@ -75,21 +75,21 @@ namespace App
 				);
 			};
 
-			ShowInTaskbar = config.data.IsShowInTaskbar;
-			TopMost = config.data.AlwaysOnTop;
-			Opacity = config.data.Opacity / 100.0;
+			ShowInTaskbar = config.Data.IsShowInTaskbar;
+			TopMost = config.Data.AlwaysOnTop;
+			Opacity = config.Data.Opacity / 100.0;
 
-			if (config.data.IsMoved)
+			if (config.Data.IsMoved)
 			{
 				StartPosition = FormStartPosition.Manual;
-				Location = new Point(config.data.PositionX, config.data.PositionY);
+				Location = new Point(config.Data.PositionX, config.Data.PositionY);
 			}
 			else
 			{
 				StartPosition = FormStartPosition.CenterScreen;
 			}
 
-			if (config.data.IsShowInTaskbar == true)
+			if (config.Data.IsShowInTaskbar == true)
 			{
 				isHideFromAltTabItem.Enabled = false;
 			}
@@ -104,10 +104,10 @@ namespace App
 			{
 				cycleTimer = new System.Threading.Timer(UpdateCycle, null, 5000, 5000);
 				updateKeyboardLayoutTimer = new System.Threading.Timer(new TimerCallback(UpdateKeyboardLayout), null, 0, 50);
-				updateSystemInformation = new System.Threading.Timer(new TimerCallback(UpdateSystemInformation), null, 0, config.data.Interval);
+				updateSystemInformation = new System.Threading.Timer(new TimerCallback(UpdateSystemInformation), null, 0, config.Data.Interval);
 				UpdateSystemInformation(null);
 
-				if (config.data.IsHideAltTab && config.data.IsShowInTaskbar == false)
+				if (config.Data.IsHideAltTab && config.Data.IsShowInTaskbar == false)
 				{
 					Utilities.SetAltTabVisibility(Handle, true);
 				}
@@ -249,7 +249,7 @@ namespace App
 		{
 			try
 			{
-				if (config.data.AllowMove == false)
+				if (config.Data.AllowMove == false)
 				{
 					return;
 				}
@@ -270,7 +270,7 @@ namespace App
 		{
 			try
 			{
-				if (config.data.AllowMove == false)
+				if (config.Data.AllowMove == false)
 				{
 					return;
 				}
@@ -284,8 +284,8 @@ namespace App
 				int deltaY = e.Y - startPoint.Y;
 				Location = new Point(Location.X + deltaX, Location.Y + deltaY);
 
-				config.data.PositionX = Location.X;
-				config.data.PositionY = Location.Y;
+				config.Data.PositionX = Location.X;
+				config.Data.PositionY = Location.Y;
 			}
 			catch (Exception ex)
 			{
@@ -297,7 +297,7 @@ namespace App
 		{
 			try
 			{
-				if (config.data.AllowMove == false)
+				if (config.Data.AllowMove == false)
 				{
 					return;
 				}
@@ -307,7 +307,7 @@ namespace App
 					isDragging = false;
 					startPoint = Point.Empty;
 
-					config.data.IsMoved = true;
+					config.Data.IsMoved = true;
 					config.Save();
 				}
 			}
@@ -337,10 +337,10 @@ namespace App
 			menuStrip.Font = new Font("Consolas", 10, FontStyle.Regular);
 
 			AddMenuItem(menuStrip, "Add to Startup", StartUp.IsStartUp(), OnShowAddToStartUpClick);
-			AddMenuItem(menuStrip, "Show in taskbar", config.data.IsShowInTaskbar, OnShowInTaskbarClick);
-			isHideFromAltTabItem = AddMenuItem(menuStrip, "Hide from Alt+Tab", config.data.IsHideAltTab, OnIsHideAltTabClick);
-			AddMenuItem(menuStrip, "Allow move", config.data.AllowMove, OnAllowMoveClick);
-			AddMenuItem(menuStrip, "Always On Top", config.data.AlwaysOnTop, OnAlwaysOnTopClick);
+			AddMenuItem(menuStrip, "Show in taskbar", config.Data.IsShowInTaskbar, OnShowInTaskbarClick);
+			isHideFromAltTabItem = AddMenuItem(menuStrip, "Hide from Alt+Tab", config.Data.IsHideAltTab, OnIsHideAltTabClick);
+			AddMenuItem(menuStrip, "Allow move", config.Data.AllowMove, OnAllowMoveClick);
+			AddMenuItem(menuStrip, "Always On Top", config.Data.AlwaysOnTop, OnAlwaysOnTopClick);
 
 			menuStrip.Items.Add(new ToolStripSeparator());
 
@@ -389,7 +389,7 @@ namespace App
 				ToolStripMenuItem item = new ToolStripMenuItem()
 				{
 					Text = Enum.GetName(typeof(SystemInformationProviderType), library),
-					Checked = config.data.UseLibrary == library
+					Checked = config.Data.UseLibrary == library
 				};
 				item.Click += OnUseLibraryItemClick;
 				intervalItems.DropDownItems.Add(item);
@@ -409,7 +409,7 @@ namespace App
 				ToolStripMenuItem newItem = new ToolStripMenuItem()
 				{
 					Text = method.ToString(),
-					Checked = config.data.ShutdownMethod == method
+					Checked = config.Data.ShutdownMethod == method
 				};
 				newItem.Click += OnShutdownMethodItemClick;
 				items.DropDownItems.Add(newItem);
@@ -420,7 +420,7 @@ namespace App
 			ToolStripMenuItem forceItem = new ToolStripMenuItem()
 			{
 				Text = "Force",
-				Checked = config.data.IsForceShutdown
+				Checked = config.Data.IsForceShutdown
 			};
 			forceItem.Click += OnForceShutdownItemClick;
 			items.DropDownItems.Add(forceItem);
@@ -439,7 +439,7 @@ namespace App
 				ToolStripMenuItem item = new ToolStripMenuItem()
 				{
 					Text = interval + "ms",
-					Checked = config.data.Interval == interval
+					Checked = config.Data.Interval == interval
 				};
 				item.Click += OnIntervalItemClick;
 				intervalItems.DropDownItems.Add(item);
@@ -457,7 +457,7 @@ namespace App
 				ToolStripMenuItem item = new ToolStripMenuItem()
 				{
 					Text = i + "%",
-					Checked = config.data.Opacity == i
+					Checked = config.Data.Opacity == i
 				};
 				item.Click += OnOpacityItemClick;
 				opacityItems.DropDownItems.Add(item);
@@ -478,7 +478,7 @@ namespace App
 				{
 					Text = (i == 0 ? "Off" : i + " min"),
 					Tag = i,
-					Checked = config.data.IdleMinutes == i
+					Checked = config.Data.IdleMinutes == i
 				};
 				item.Click += OnIdleMinutesItemClick;
 				idleMinutesItems.DropDownItems.Add(item);
@@ -532,10 +532,10 @@ namespace App
 					}
 				}
 
-				config.data.ShutdownMethod = method;
+				config.Data.ShutdownMethod = method;
 				config.Save();
 
-				analyzer.ShutdownMethod = config.data.ShutdownMethod;
+				analyzer.ShutdownMethod = config.Data.ShutdownMethod;
 			}
 			catch
 			{
@@ -549,22 +549,22 @@ namespace App
 			ToolStripMenuItem item = ((ToolStripMenuItem) sender);
 			item.Checked = !item.Checked;
 
-			config.data.IsForceShutdown = item.Checked;
+			config.Data.IsForceShutdown = item.Checked;
 			config.Save();
 
-			analyzer.IsForceShutdown = config.data.IsForceShutdown;
+			analyzer.IsForceShutdown = config.Data.IsForceShutdown;
 		}
 
 		private void OnShowInTaskbarClick(object sender, EventArgs e)
 		{
 			bool isChecked = ((ToolStripMenuItem) sender).Checked;
-			config.data.IsShowInTaskbar = isChecked;
+			config.Data.IsShowInTaskbar = isChecked;
 			config.Save();
 			ShowInTaskbar = isChecked;
 
 			isHideFromAltTabItem.Enabled = !isChecked;
 
-			if (isChecked == false && config.data.IsHideAltTab == true)
+			if (isChecked == false && config.Data.IsHideAltTab == true)
 			{
 				Utilities.SetAltTabVisibility(Handle, true);
 			}
@@ -573,7 +573,7 @@ namespace App
 		private void OnIsHideAltTabClick(object sender, EventArgs e)
 		{
 			bool isChecked = ((ToolStripMenuItem) sender).Checked;
-			config.data.IsHideAltTab = isChecked;
+			config.Data.IsHideAltTab = isChecked;
 			config.Save();
 			Utilities.SetAltTabVisibility(Handle, isChecked);
 		}
@@ -581,14 +581,14 @@ namespace App
 		private void OnAllowMoveClick(object sender, EventArgs e)
 		{
 			bool isChecked = ((ToolStripMenuItem) sender).Checked;
-			config.data.AllowMove = isChecked;
+			config.Data.AllowMove = isChecked;
 			config.Save();
 		}
 
 		private void OnAlwaysOnTopClick(object sender, EventArgs e)
 		{
 			bool isChecked = ((ToolStripMenuItem) sender).Checked;
-			config.data.AlwaysOnTop = isChecked;
+			config.Data.AlwaysOnTop = isChecked;
 			config.Save();
 			TopMost = isChecked;
 		}
@@ -603,9 +603,9 @@ namespace App
 				intervalItem.Checked = (intervalItem == selectedIntervalItem);
 			}
 
-			config.data.Interval = selectedInterval;
+			config.Data.Interval = selectedInterval;
 			config.Save();
-			updateSystemInformation.Change(0, config.data.Interval);
+			updateSystemInformation.Change(0, config.Data.Interval);
 		}
 
 		private void OnOpacityItemClick(object sender, EventArgs e)
@@ -618,11 +618,11 @@ namespace App
 				intervalItem.Checked = (intervalItem == selectedOpacityItem);
 			}
 
-			config.data.Opacity = selectedOpacity;
+			config.Data.Opacity = selectedOpacity;
 			config.Save();
-			Opacity = config.data.Opacity / 100.0;
+			Opacity = config.Data.Opacity / 100.0;
 
-			if (config.data.IsHideAltTab == true)
+			if (config.Data.IsHideAltTab == true)
 			{
 				Utilities.SetAltTabVisibility(Handle, true);
 			}
@@ -640,10 +640,10 @@ namespace App
 				}
 			}
 
-			config.data.IdleMinutes = (byte) selectedItem.Tag;
+			config.Data.IdleMinutes = (byte) selectedItem.Tag;
 			config.Save();
 
-			analyzer.IdleMinutes = config.data.IdleMinutes;
+			analyzer.IdleMinutes = config.Data.IdleMinutes;
 		}
 
 		private void OnUseLibraryItemClick(object sender, EventArgs e)
@@ -657,16 +657,16 @@ namespace App
 
 			try
 			{
-				config.data.UseLibrary = (SystemInformationProviderType) Enum.Parse(typeof(SystemInformationProviderType), selectedItem.Text);
+				config.Data.UseLibrary = (SystemInformationProviderType) Enum.Parse(typeof(SystemInformationProviderType), selectedItem.Text);
 			}
 			catch
 			{
-				config.data.UseLibrary = SystemInformationProviderType.LibreHardwareMonitor;
+				config.Data.UseLibrary = SystemInformationProviderType.LibreHardwareMonitor;
 			}
 
 			config.Save();
 
-			SystemInformation.SetProvider(config.data.UseLibrary);
+			SystemInformation.SetProvider(config.Data.UseLibrary);
 		}
 
 		private void OnCloseClick(object sender, EventArgs e)
