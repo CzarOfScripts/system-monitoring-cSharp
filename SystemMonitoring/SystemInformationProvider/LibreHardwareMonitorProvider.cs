@@ -9,7 +9,7 @@ using NLog;
 
 namespace App
 {
-	public class LibreHardwareMonitorProvider : SystemInformationProvider
+	public class LibreHardwareMonitorProvider : ISystemInformationProvider
 	{
 		private static readonly Logger logger = LogManager.GetCurrentClassLogger();
 		private readonly Computer _computer;
@@ -21,7 +21,7 @@ namespace App
 			_computer.Accept(new UpdateVisitor());
 		}
 
-		public override void SaveReport(string path)
+		public void SaveReport(string path)
 		{
 			SystemDataInformation systemData = GetSystemInformation();
 
@@ -71,7 +71,7 @@ namespace App
 			System.Diagnostics.Process.Start(path);
 		}
 
-		public override SystemDataInformation GetSystemInformation()
+		public SystemDataInformation GetSystemInformation()
 		{
 			try
 			{
@@ -130,7 +130,7 @@ namespace App
 			return sensor != null ? (float) sensor.Value : 0;
 		}
 
-		public void Close()
+		public void Dispose()
 		{
 			_computer.Close();
 		}

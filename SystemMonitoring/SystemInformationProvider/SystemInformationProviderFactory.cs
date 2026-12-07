@@ -4,7 +4,7 @@ namespace App
 {
 	public static class SystemInformationProviderFactory
 	{
-		public static SystemInformationProvider CreateProvider(SystemInformationProviderType type)
+		public static ISystemInformationProvider CreateProvider(SystemInformationProviderType type)
 		{
 			return type switch
 			{

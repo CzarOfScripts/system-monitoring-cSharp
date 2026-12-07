@@ -4,47 +4,40 @@ namespace App
 {
 	public static class SystemInformation
 	{
-		private static SystemInformationProvider provider;
+		private static ISystemInformationProvider _provider;
 
 		public static void SetProvider(SystemInformationProviderType type)
 		{
-			provider = SystemInformationProviderFactory.CreateProvider(type);
+			ISystemInformationProvider newProvider = SystemInformationProviderFactory.CreateProvider(type);
+
+			_provider?.Dispose();
+			_provider = newProvider;
 		}
 
 		public static void SaveReport(string path)
 		{
-			if (provider == null)
+			if (_provider == null)
 			{
 				throw new InvalidOperationException("Provider has not been set. Call SetProvider() first.");
 			}
 
-			provider.SaveReport(path);
+			_provider.SaveReport(path);
 		}
 
 		public static SystemDataInformation GetSystemInformation()
 		{
-			if (provider == null)
+			if (_provider == null)
 			{
 				throw new InvalidOperationException("Provider has not been set. Call SetProvider() first.");
 			}
 
-			return provider.GetSystemInformation();
+			return _provider.GetSystemInformation();
 		}
 
 		public static void Close()
 		{
-			if (provider != null)
-			{
-				if (provider is OpenHardwareMonitorProvider)
-				{
-					((OpenHardwareMonitorProvider) provider).Close();
-				}
-				else if (provider is LibreHardwareMonitorProvider)
-				{
-					((LibreHardwareMonitorProvider) provider).Close();
-				}
-				provider = null;
-			}
+			_provider?.Dispose();
+			_provider = null;
 		}
 	}
 }
