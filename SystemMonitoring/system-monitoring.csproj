@@ -3,7 +3,7 @@
   <Import Project="..\packages\Costura.Fody.6.0.0\build\Costura.Fody.props" Condition="Exists('..\packages\Costura.Fody.6.0.0\build\Costura.Fody.props')" />
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
-    <LangVersion Condition="'$(MSBuildProjectExtension)'=='.csproj'">preview</LangVersion>
+    <LangVersion Condition="'$(MSBuildProjectExtension)'=='.csproj'">10.0</LangVersion>
     <PublishUrl>publish\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
@@ -129,6 +129,7 @@
     <Compile Include="SystemInformationProvider\UpdateVisitor.cs" />
     <Compile Include="ThreadHelper.cs" />
     <Compile Include="Utilities.cs" />
+    <Compile Include="IsExternalInit.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />

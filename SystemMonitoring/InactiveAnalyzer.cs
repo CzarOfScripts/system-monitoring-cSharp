@@ -8,11 +8,10 @@ using NLog;
 
 namespace App
 {
-	public readonly struct ActivityData(SystemDataInformation systemDataInformation, DateTime lastInputTime)
-	{
-		public readonly SystemDataInformation systemDataInformation = systemDataInformation;
-		public readonly DateTime lastInputTime = lastInputTime;
-	}
+	public readonly record struct ActivityData(
+		SystemDataInformation SystemDataInformation,
+		DateTime LastInputTime
+	);
 
 	public class InactiveAnalyzer : IDisposable
 	{
@@ -106,7 +105,7 @@ namespace App
 						return;
 					}
 
-					int lastInputInMinutes = (int) (DateTime.Now - activityData[activityData.Count - 1].lastInputTime).TotalMinutes;
+					int lastInputInMinutes = (int) (DateTime.Now - activityData[activityData.Count - 1].LastInputTime).TotalMinutes;
 
 					var (averageCpuLoad, averageGpuLoad) = CalculateAverages();
 
@@ -150,8 +149,8 @@ namespace App
 
 			foreach (var data in activityData)
 			{
-				totalCpuLoad += data.systemDataInformation.cpuLoad;
-				totalGpuLoad += data.systemDataInformation.gpuLoad;
+				totalCpuLoad += data.SystemDataInformation.CpuLoad;
+				totalGpuLoad += data.SystemDataInformation.GpuLoad;
 			}
 
 			return (totalCpuLoad / count, totalGpuLoad / count);

@@ -184,25 +184,25 @@ namespace App
 				SystemDataInformation data = SystemInformation.GetSystemInformation();
 
 				// GPU
-				ThreadHelper.SetLabelText(this, GpuLoad, Convert.ToString(data.gpuLoad) + (data.gpuLoad < 100 ? " " : "") + "%");
-				ThreadHelper.SetControlForeColor(this, GpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.GPU, data.gpuLoad)));
+				ThreadHelper.SetLabelText(this, GpuLoad, Convert.ToString(data.GpuLoad) + (data.GpuLoad < 100 ? " " : "") + "%");
+				ThreadHelper.SetControlForeColor(this, GpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.GPU, data.GpuLoad)));
 
-				ThreadHelper.SetLabelText(this, GpuTemp, Convert.ToString(data.gpuTemperature) + "°C");
-				ThreadHelper.SetControlForeColor(this, GpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.GPU, data.gpuTemperature)));
+				ThreadHelper.SetLabelText(this, GpuTemp, Convert.ToString(data.GpuTemperature) + "°C");
+				ThreadHelper.SetControlForeColor(this, GpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.GPU, data.GpuTemperature)));
 
 				// CPU
-				ThreadHelper.SetLabelText(this, CpuLoad, Convert.ToString((int) data.cpuLoad) + (data.cpuLoad < 100 ? " " : "") + "%");
-				ThreadHelper.SetControlForeColor(this, CpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.CPU, (int) data.cpuLoad)));
+				ThreadHelper.SetLabelText(this, CpuLoad, Convert.ToString((int) data.CpuLoad) + (data.CpuLoad < 100 ? " " : "") + "%");
+				ThreadHelper.SetControlForeColor(this, CpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.CPU, (int) data.CpuLoad)));
 
-				ThreadHelper.SetLabelText(this, CpuTemp, Convert.ToString((int) data.cpuTemperature) + "°C");
-				ThreadHelper.SetControlForeColor(this, CpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.CPU, (int) data.cpuTemperature)));
+				ThreadHelper.SetLabelText(this, CpuTemp, Convert.ToString((int) data.CpuTemperature) + "°C");
+				ThreadHelper.SetControlForeColor(this, CpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.CPU, (int) data.CpuTemperature)));
 
 				// RAM
-				ThreadHelper.SetLabelText(this, RamLoad, string.Format("{0:0.00}", data.ramLoad) + " % ");
-				ThreadHelper.SetControlForeColor(this, RamLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.RAM, (int) data.ramLoad)));
+				ThreadHelper.SetLabelText(this, RamLoad, string.Format("{0:0.00}", data.RamLoad) + " % ");
+				ThreadHelper.SetControlForeColor(this, RamLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.RAM, (int) data.RamLoad)));
 
 				string ramMemoryLabel = ramMemoryCycleMode == RamMemoryCycleMode.Free ? "Free:" : "Used:";
-				string ramMemoryText = ramMemoryCycleMode == RamMemoryCycleMode.Free ? $"{data.ramAvailable:0.00} GB" : $"{data.ramUsed:0.00} GB";
+				string ramMemoryText = ramMemoryCycleMode == RamMemoryCycleMode.Free ? $"{data.RamAvailable:0.00} GB" : $"{data.RamUsed:0.00} GB";
 
 				ThreadHelper.SetLabelText(this, RamMemoryLabel, ramMemoryLabel);
 				ThreadHelper.SetLabelText(this, RamMemory, ramMemoryText);

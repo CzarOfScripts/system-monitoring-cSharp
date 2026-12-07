@@ -33,17 +33,17 @@ namespace App
 			report.AppendLine("|-----------------------");
 			report.AppendLine();
 
-			report.AppendLine($"{"CPU Temperature:",16} {systemData.cpuTemperature}°C");
-			report.AppendLine($"{"CPU Load:",16} {systemData.cpuLoad}%");
+			report.AppendLine($"{"CPU Temperature:",16} {systemData.CpuTemperature}°C");
+			report.AppendLine($"{"CPU Load:",16} {systemData.CpuLoad}%");
 			report.AppendLine();
 
-			report.AppendLine($"{"GPU Temperature:",16} {systemData.gpuTemperature}°C");
-			report.AppendLine($"{"GPU Load:",16} {systemData.gpuLoad}%");
+			report.AppendLine($"{"GPU Temperature:",16} {systemData.GpuTemperature}°C");
+			report.AppendLine($"{"GPU Load:",16} {systemData.GpuLoad}%");
 			report.AppendLine();
 
-			report.AppendLine($"{"RAM Load:",16} {systemData.ramLoad}%");
-			report.AppendLine($"{"RAM Available:",16} {systemData.ramAvailable} GB");
-			report.AppendLine($"{"RAM Used:",16} {systemData.ramUsed} GB");
+			report.AppendLine($"{"RAM Load:",16} {systemData.RamLoad}%");
+			report.AppendLine($"{"RAM Available:",16} {systemData.RamAvailable} GB");
+			report.AppendLine($"{"RAM Used:",16} {systemData.RamUsed} GB");
 			report.AppendLine();
 
 			foreach (IHardware hardware in _computer.Hardware)
