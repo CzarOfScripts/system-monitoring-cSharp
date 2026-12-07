@@ -106,7 +106,7 @@ namespace App
 						return;
 					}
 
-					int lastInputInMinutes = (int)(DateTime.Now - activityData[activityData.Count - 1].lastInputTime).TotalMinutes;
+					int lastInputInMinutes = (int) (DateTime.Now - activityData[activityData.Count - 1].lastInputTime).TotalMinutes;
 
 					var (averageCpuLoad, averageGpuLoad) = CalculateAverages();
 

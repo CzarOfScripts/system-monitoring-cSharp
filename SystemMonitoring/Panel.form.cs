@@ -2,6 +2,7 @@
 using System.Drawing;
 using System.Threading;
 using System.Windows.Forms;
+
 using NLog;
 
 namespace App
@@ -186,15 +187,15 @@ namespace App
 				ThreadHelper.SetControlForeColor(this, GpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.GPU, data.gpuTemperature)));
 
 				// CPU
-				ThreadHelper.SetLabelText(this, CpuLoad, Convert.ToString((int)data.cpuLoad) + (data.cpuLoad < 100 ? " " : "") + "%");
-				ThreadHelper.SetControlForeColor(this, CpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.CPU, (int)data.cpuLoad)));
+				ThreadHelper.SetLabelText(this, CpuLoad, Convert.ToString((int) data.cpuLoad) + (data.cpuLoad < 100 ? " " : "") + "%");
+				ThreadHelper.SetControlForeColor(this, CpuLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.CPU, (int) data.cpuLoad)));
 
-				ThreadHelper.SetLabelText(this, CpuTemp, Convert.ToString((int)data.cpuTemperature) + "°C");
-				ThreadHelper.SetControlForeColor(this, CpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.CPU, (int)data.cpuTemperature)));
+				ThreadHelper.SetLabelText(this, CpuTemp, Convert.ToString((int) data.cpuTemperature) + "°C");
+				ThreadHelper.SetControlForeColor(this, CpuTemp, Utilities.HexToColor(config.GetColor(GetColorType.TEMPERATURES, GetColorDevice.CPU, (int) data.cpuTemperature)));
 
 				// RAM
 				ThreadHelper.SetLabelText(this, RamLoad, string.Format("{0:0.00}", data.ramLoad) + " % ");
-				ThreadHelper.SetControlForeColor(this, RamLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.RAM, (int)data.ramLoad)));
+				ThreadHelper.SetControlForeColor(this, RamLoad, Utilities.HexToColor(config.GetColor(GetColorType.LOAD, GetColorDevice.RAM, (int) data.ramLoad)));
 
 				string ramMemoryLabel = ramMemoryCycleMode == RamMemoryCycleMode.Free ? "Free:" : "Used:";
 				string ramMemoryText = ramMemoryCycleMode == RamMemoryCycleMode.Free ? $"{data.ramAvailable:0.00} GB" : $"{data.ramUsed:0.00} GB";
@@ -487,7 +488,7 @@ namespace App
 					idleMinutesItems.DropDownItems.Add(new ToolStripSeparator());
 				}
 
-				i += (byte)(i < 60 ? 5 : 10);
+				i += (byte) (i < 60 ? 5 : 10);
 			}
 
 			return idleMinutesItems;
@@ -509,16 +510,16 @@ namespace App
 
 		private void OnShowAddToStartUpClick(object sender, EventArgs e)
 		{
-			StartUp.SetIsStartUp(((ToolStripMenuItem)sender).Checked);
+			StartUp.SetIsStartUp(((ToolStripMenuItem) sender).Checked);
 		}
 
 		private void OnShutdownMethodItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedItem = (ToolStripMenuItem)sender;
+			ToolStripMenuItem selectedItem = (ToolStripMenuItem) sender;
 
 			try
 			{
-				ShutdownMethod method = (ShutdownMethod)Enum.Parse(typeof(ShutdownMethod), selectedItem.Text);
+				ShutdownMethod method = (ShutdownMethod) Enum.Parse(typeof(ShutdownMethod), selectedItem.Text);
 
 				foreach (var item in selectedItem.GetCurrentParent().Items)
 				{
@@ -545,7 +546,7 @@ namespace App
 		private void OnForceShutdownItemClick(object sender, EventArgs e)
 		{
 			// Why do we have to do this here?
-			ToolStripMenuItem item = ((ToolStripMenuItem)sender);
+			ToolStripMenuItem item = ((ToolStripMenuItem) sender);
 			item.Checked = !item.Checked;
 
 			config.data.IsForceShutdown = item.Checked;
@@ -556,7 +557,7 @@ namespace App
 
 		private void OnShowInTaskbarClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem)sender).Checked;
+			bool isChecked = ((ToolStripMenuItem) sender).Checked;
 			config.data.IsShowInTaskbar = isChecked;
 			config.Save();
 			ShowInTaskbar = isChecked;
@@ -571,7 +572,7 @@ namespace App
 
 		private void OnIsHideAltTabClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem)sender).Checked;
+			bool isChecked = ((ToolStripMenuItem) sender).Checked;
 			config.data.IsHideAltTab = isChecked;
 			config.Save();
 			Utilities.SetAltTabVisibility(Handle, isChecked);
@@ -579,14 +580,14 @@ namespace App
 
 		private void OnAllowMoveClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem)sender).Checked;
+			bool isChecked = ((ToolStripMenuItem) sender).Checked;
 			config.data.AllowMove = isChecked;
 			config.Save();
 		}
 
 		private void OnAlwaysOnTopClick(object sender, EventArgs e)
 		{
-			bool isChecked = ((ToolStripMenuItem)sender).Checked;
+			bool isChecked = ((ToolStripMenuItem) sender).Checked;
 			config.data.AlwaysOnTop = isChecked;
 			config.Save();
 			TopMost = isChecked;
@@ -594,7 +595,7 @@ namespace App
 
 		private void OnIntervalItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedIntervalItem = (ToolStripMenuItem)sender;
+			ToolStripMenuItem selectedIntervalItem = (ToolStripMenuItem) sender;
 			int selectedInterval = int.Parse(selectedIntervalItem.Text.Replace("ms", ""));
 
 			foreach (ToolStripMenuItem intervalItem in selectedIntervalItem.GetCurrentParent().Items)
@@ -609,7 +610,7 @@ namespace App
 
 		private void OnOpacityItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedOpacityItem = (ToolStripMenuItem)sender;
+			ToolStripMenuItem selectedOpacityItem = (ToolStripMenuItem) sender;
 			byte selectedOpacity = byte.Parse(selectedOpacityItem.Text.Replace("%", ""));
 
 			foreach (ToolStripMenuItem intervalItem in selectedOpacityItem.GetCurrentParent().Items)
@@ -629,7 +630,7 @@ namespace App
 
 		private void OnIdleMinutesItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedItem = (ToolStripMenuItem)sender;
+			ToolStripMenuItem selectedItem = (ToolStripMenuItem) sender;
 
 			foreach (var idleMinutesItem in selectedItem.GetCurrentParent().Items)
 			{
@@ -639,7 +640,7 @@ namespace App
 				}
 			}
 
-			config.data.IdleMinutes = (byte)selectedItem.Tag;
+			config.data.IdleMinutes = (byte) selectedItem.Tag;
 			config.Save();
 
 			analyzer.IdleMinutes = config.data.IdleMinutes;
@@ -647,7 +648,7 @@ namespace App
 
 		private void OnUseLibraryItemClick(object sender, EventArgs e)
 		{
-			ToolStripMenuItem selectedItem = (ToolStripMenuItem)sender;
+			ToolStripMenuItem selectedItem = (ToolStripMenuItem) sender;
 
 			foreach (ToolStripMenuItem item in selectedItem.GetCurrentParent().Items)
 			{
@@ -656,7 +657,7 @@ namespace App
 
 			try
 			{
-				config.data.UseLibrary = (SystemInformationProviderType)Enum.Parse(typeof(SystemInformationProviderType), selectedItem.Text);
+				config.data.UseLibrary = (SystemInformationProviderType) Enum.Parse(typeof(SystemInformationProviderType), selectedItem.Text);
 			}
 			catch
 			{

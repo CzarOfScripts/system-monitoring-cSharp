@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows.Forms;
 
 using Newtonsoft.Json;
+
 using NLog;
 
 namespace App

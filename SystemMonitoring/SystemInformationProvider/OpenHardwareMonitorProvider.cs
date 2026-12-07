@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 
 using OpenHardwareMonitor.Hardware;
+
 using NLog;
 
 namespace App
@@ -107,10 +108,10 @@ namespace App
 							ramLoad = GetSensorValue(hardware, SensorType.Load);
 						}
 					}
-									catch (Exception ex)
-				{
-					logger.Warn(ex, "Error reading sensors for {HardwareType}: {Message}", hardware.HardwareType, ex.Message);
-				}
+					catch (Exception ex)
+					{
+						logger.Warn(ex, "Error reading sensors for {HardwareType}: {Message}", hardware.HardwareType, ex.Message);
+					}
 				}
 
 				return new SystemDataInformation(cpuTemperature, cpuLoad, gpuTemperature, gpuLoad, ramLoad, ramAvailable, ramUsed);
