@@ -73,16 +73,18 @@ namespace App
 		{
 			string color = data.DefaultColor;
 
-			Dictionary<string, Dictionary<string, string>> colors = type == GetColorType.LOAD ? data.LoadColor : data.TempColor;
+			Dictionary<GetColorDevice, SortedDictionary<int, string>> colors = type == GetColorType.LOAD ? data.LoadColor : data.TempColor;
 
-			if (colors.TryGetValue(device.ToString(), out var deviceColors))
+			if (colors.TryGetValue(device, out var deviceColors))
 			{
-				foreach (KeyValuePair<string, string> colorsInfo in deviceColors)
+				foreach (KeyValuePair<int, string> colorsInfo in deviceColors)
 				{
-					if (Convert.ToInt32(colorsInfo.Key) <= value)
+					if (colorsInfo.Key > value)
 					{
-						color = colorsInfo.Value;
+						break;
 					}
+
+					color = colorsInfo.Value;
 				}
 			}
 
@@ -177,36 +179,36 @@ namespace App
 		public ShutdownMethod ShutdownMethod { get; set; } = ShutdownMethod.Shutdown;
 		public bool IsForceShutdown { get; set; } = false;
 
-		public Dictionary<string, Dictionary<string, string>> TempColor { get; set; } = new Dictionary<string, Dictionary<string, string>>
+		public Dictionary<GetColorDevice, SortedDictionary<int, string>> TempColor { get; set; } = new()
 		{
-			["CPU"] = new Dictionary<string, string>
+			[GetColorDevice.CPU] = new SortedDictionary<int, string>
 			{
-				["73"] = "#FFD700",
-				["80"] = "#DC4242"
+				[73] = "#FFD700",
+				[80] = "#DC4242"
 			},
-			["GPU"] = new Dictionary<string, string>
+			[GetColorDevice.GPU] = new SortedDictionary<int, string>
 			{
-				["68"] = "#FFD700",
-				["80"] = "#DC4242"
+				[68] = "#FFD700",
+				[80] = "#DC4242"
 			}
 		};
 
-		public Dictionary<string, Dictionary<string, string>> LoadColor { get; set; } = new Dictionary<string, Dictionary<string, string>>
+		public Dictionary<GetColorDevice, SortedDictionary<int, string>> LoadColor { get; set; } = new()
 		{
-			["CPU"] = new Dictionary<string, string>
+			[GetColorDevice.CPU] = new SortedDictionary<int, string>
 			{
-				["55"] = "#FFD700",
-				["80"] = "#DC4242"
+				[55] = "#FFD700",
+				[80] = "#DC4242"
 			},
-			["GPU"] = new Dictionary<string, string>
+			[GetColorDevice.GPU] = new SortedDictionary<int, string>
 			{
-				["40"] = "#FFD700",
-				["80"] = "#DC4242"
+				[40] = "#FFD700",
+				[80] = "#DC4242"
 			},
-			["RAM"] = new Dictionary<string, string>
+			[GetColorDevice.RAM] = new SortedDictionary<int, string>
 			{
-				["65"] = "#FFD700",
-				["80"] = "#DC4242"
+				[65] = "#FFD700",
+				[80] = "#DC4242"
 			}
 		};
 	}
