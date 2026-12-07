@@ -31,8 +31,10 @@ namespace App
 			catch (Exception ex)
 			{
 				logger.Fatal(ex, "Critical error in Main: {Message}", ex.Message);
-				MessageBox.Show($"Critical error: {ex.Message}\n\nDetails logged.",
-					"System Monitoring - Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+				MessageBox.Show(
+					$"Critical error: {ex.Message}\n\nDetails logged.",
+					"System Monitoring - Error", MessageBoxButtons.OK, MessageBoxIcon.Error
+				);
 			}
 		}
 

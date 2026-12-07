@@ -96,11 +96,11 @@ namespace App
 			try
 			{
 				DialogResult result = MessageBox.Show(
-						"The settings file (settings.json) is in an incorrect format. Would you like to replace the file with the default settings?\nChoosing \"No\" will result in closing the program.",
-						"Error in settings file",
-						MessageBoxButtons.YesNo,
-						MessageBoxIcon.Error
-					);
+					"The settings file (settings.json) is in an incorrect format. Would you like to replace the file with the default settings?\nChoosing \"No\" will result in closing the program.",
+					"Error in settings file",
+					MessageBoxButtons.YesNo,
+					MessageBoxIcon.Error
+				);
 
 				if (result == DialogResult.Yes)
 				{

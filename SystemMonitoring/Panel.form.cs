@@ -50,8 +50,10 @@ namespace App
 					catch (Exception ex2)
 					{
 						logger.Error(ex2, "Critical error setting fallback provider: {Message}", ex2.Message);
-						MessageBox.Show("Failed to initialize system monitoring. Application will be closed.",
-							"Initialization Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+						MessageBox.Show(
+							"Failed to initialize system monitoring. Application will be closed.",
+							"Initialization Error", MessageBoxButtons.OK, MessageBoxIcon.Error
+						);
 						throw;
 					}
 				}
@@ -115,8 +117,10 @@ namespace App
 			catch (Exception ex)
 			{
 				logger.Error(ex, "Error in PanelForm_Load: {Message}", ex.Message);
-				MessageBox.Show($"Error loading form: {ex.Message}",
-					"Loading Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				MessageBox.Show(
+					$"Error loading form: {ex.Message}",
+					"Loading Error", MessageBoxButtons.OK, MessageBoxIcon.Warning
+				);
 			}
 		}
 
